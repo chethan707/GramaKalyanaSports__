@@ -36,12 +36,12 @@ The project was developed as part of a learning and development initiative to ex
 ## App Screenshots
 
 ### Home Screen
-![Home Screen](<img width="1080" height="2408" alt="GramakalyanaSports_images " src="https://github.com/user-attachments/assets/77e7a22e-dee2-4033-a3ce-b2019cbf418e" />
- )
+<img width="1080" height="2408" alt="GramakalyanaSports_images " src="https://github.com/user-attachments/assets/77e7a22e-dee2-4033-a3ce-b2019cbf418e" />
+ 
 
 ### Tournament Section
-![Tournament](<img width="717" height="1600" alt="main" src="https://github.com/user-attachments/assets/22487415-5571-4a70-a827-371c3f918010" />
-)
+<img width="717" height="1600" alt="main" src="https://github.com/user-attachments/assets/22487415-5571-4a70-a827-371c3f918010" />
+
 
 ### Score Screen
 <img width="1080" height="2408" alt="Scores" src="https://github.com/user-attachments/assets/62d8c27c-ff4a-4da3-82fe-a2cb2f540f2f" />
