@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">GramaKalyana Sports</string>
+    <string name="header_title">🏆 Grama-Kalyana Sports</string>
+    <string name="header_subtitle">Your Village. Your Glory.</string>
+    <string name="create_tournament_title">➕  Create New Tournament</string>
+    <string name="hint_tournament_name">Tournament Name</string>
+    <string name="label_select_sport">Select Sport</string>
+    <string name="hint_team_a">🏅 Team A Name</string>
+    <string name="hint_team_b">🏅 Team B Name</string>
+    <string name="hint_match_time">⏰ Match Time (e.g. 6 PM)</string>
+    <string name="btn_create">CREATE TOURNAMENT</string>
+    <string name="list_title">📋  All Tournaments</string>
+    <string name="btn_player_stats">📊  Player Stats &amp; Leaderboard</string>
+</resources>

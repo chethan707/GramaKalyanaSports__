@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.GramaKalyanaSports" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- You can override colors here for night mode -->
+    </style>
+</resources>

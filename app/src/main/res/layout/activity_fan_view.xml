@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D1B2A"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <TextView android:id="@+id/tvFanMatchName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Match Name"
+        android:textColor="#FFB300"
+        android:textSize="22sp"
+        android:textStyle="bold"/>
+
+    <TextView android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🔴 LIVE"
+        android:textColor="#FF1744"
+        android:textSize="18sp"
+        android:layout_marginTop="8dp"/>
+
+    <!-- Big Score Display -->
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="32dp">
+
+        <LinearLayout android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center">
+            <TextView android:id="@+id/tvFanTeam1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Team 1"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"/>
+            <TextView android:id="@+id/tvFanScore1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#4CAF50"
+                android:textSize="96sp"
+                android:textStyle="bold"/>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=":"
+            android:textColor="#FFFFFF"
+            android:textSize="64sp"/>
+
+        <LinearLayout android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center">
+            <TextView android:id="@+id/tvFanTeam2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Team 2"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"/>
+            <TextView android:id="@+id/tvFanScore2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#F44336"
+                android:textSize="96sp"
+                android:textStyle="bold"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Updates automatically • No refresh needed"
+        android:textColor="#666666"
+        android:textSize="12sp"
+        android:layout_marginTop="32dp"/>
+</LinearLayout>
