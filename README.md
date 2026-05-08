@@ -40,7 +40,7 @@ The project was developed as part of a learning and development initiative to ex
  
 
 ### Tournament Section
-<img width="717" height="1600" alt="main" src="https://github.com/user-attachments/assets/22487415-5571-4a70-a827-371c3f918010" />
+<img width="717" height="1600" alt="3sport" src="https://github.com/user-attachments/assets/65748050-3aca-4606-9bc3-c2faabe21954" />
 
 
 ### Score Screen
