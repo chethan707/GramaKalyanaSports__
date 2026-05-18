@@ -2,16 +2,20 @@ package com.example.gramakalyana
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.database.*
 
 class ScorerActivity : AppCompatActivity() {
 
     private lateinit var db: DatabaseReference
-    private var score1 = 0
-    private var score2 = 0
+    private var runsA = 0
+    private var wicketsA = 0
+    private var runsB = 0
+    private var wicketsB = 0
+    
     private var tournamentId = ""
     private var team1Name = ""
     private var team2Name = ""
@@ -23,12 +27,7 @@ class ScorerActivity : AppCompatActivity() {
     private lateinit var tvMatchName: TextView
     private lateinit var tvScore1: TextView
     private lateinit var tvScore2: TextView
-    private lateinit var btnPlus1: Button
-    private lateinit var btnMinus1: Button
-    private lateinit var btnPlus2: Button
-    private lateinit var btnMinus2: Button
-    private lateinit var btnShare: Button
-
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_scorer)
@@ -39,74 +38,93 @@ class ScorerActivity : AppCompatActivity() {
         tvMatchName = findViewById(R.id.tvMatchName)
         tvScore1 = findViewById(R.id.tvScore1)
         tvScore2 = findViewById(R.id.tvScore2)
-        btnPlus1 = findViewById(R.id.btnPlus1)
-        btnMinus1 = findViewById(R.id.btnMinus1)
-        btnPlus2 = findViewById(R.id.btnPlus2)
-        btnMinus2 = findViewById(R.id.btnMinus2)
-        btnShare = findViewById(R.id.btnShare)
 
         // Get data from Intent
         tournamentId = intent.getStringExtra("tournamentId") ?: ""
-        team1Name = intent.getStringExtra("team1") ?: "Team 1"
-        team2Name = intent.getStringExtra("team2") ?: "Team 2"
+        team1Name = intent.getStringExtra("team1") ?: "Team A"
+        team2Name = intent.getStringExtra("team2") ?: "Team B"
         matchName = intent.getStringExtra("name") ?: "Match"
 
         tvTeam1Name.text = team1Name
         tvTeam2Name.text = team2Name
         tvMatchName.text = matchName
 
-        db = FirebaseDatabase.getInstance()
-            .getReference("tournaments/$tournamentId")
+        db = FirebaseDatabase.getInstance().getReference("tournaments/$tournamentId")
 
         // Load current scores
         db.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                // Using "score/teamA" and "score/teamB" to match MainActivity creation logic
-                score1 = snapshot.child("score").child("teamA").getValue(Int::class.java) ?: 0
-                score2 = snapshot.child("score").child("teamB").getValue(Int::class.java) ?: 0
-                tvScore1.text = score1.toString()
-                tvScore2.text = score2.toString()
+                val tournament = snapshot.getValue(Tournament::class.java)
+                if (tournament != null) {
+                    runsA = tournament.runsA
+                    wicketsA = tournament.wicketsA
+                    runsB = tournament.runsB
+                    wicketsB = tournament.wicketsB
+                    
+                    tvScore1.text = "$runsA/$wicketsA"
+                    tvScore2.text = "$runsB/$wicketsB"
+                }
             }
             override fun onCancelled(error: DatabaseError) {}
         })
 
-        // Buttons
-        btnPlus1.setOnClickListener { updateScore(1, +1) }
-        btnMinus1.setOnClickListener { updateScore(1, -1) }
-        btnPlus2.setOnClickListener { updateScore(2, +1) }
-        btnMinus2.setOnClickListener { updateScore(2, -1) }
+        // Team A Buttons
+        findViewById<Button>(R.id.btnPlus1A).setOnClickListener { updateCricketScore("A", 1, 0) }
+        findViewById<Button>(R.id.btnPlus4A).setOnClickListener { updateCricketScore("A", 4, 0) }
+        findViewById<Button>(R.id.btnPlus6A).setOnClickListener { updateCricketScore("A", 6, 0) }
+        findViewById<Button>(R.id.btnWicketA).setOnClickListener { updateCricketScore("A", 0, 1) }
+        findViewById<Button>(R.id.btnMinusA).setOnClickListener { updateCricketScore("A", -1, 0) }
+        findViewById<Button>(R.id.btnUndoWicketA).setOnClickListener { 
+            if (wicketsA > 0) {
+                updateCricketScore("A", 0, -1)
+                Toast.makeText(this, "Wicket Removed for $team1Name", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "No wickets to undo", Toast.LENGTH_SHORT).show()
+            }
+        }
 
-        btnShare.setOnClickListener { shareScore() }
+        // Team B Buttons
+        findViewById<Button>(R.id.btnPlus1B).setOnClickListener { updateCricketScore("B", 1, 0) }
+        findViewById<Button>(R.id.btnPlus4B).setOnClickListener { updateCricketScore("B", 4, 0) }
+        findViewById<Button>(R.id.btnPlus6B).setOnClickListener { updateCricketScore("B", 6, 0) }
+        findViewById<Button>(R.id.btnWicketB).setOnClickListener { updateCricketScore("B", 0, 1) }
+        findViewById<Button>(R.id.btnMinusB).setOnClickListener { updateCricketScore("B", -1, 0) }
+        findViewById<Button>(R.id.btnUndoWicketB).setOnClickListener {
+            if (wicketsB > 0) {
+                updateCricketScore("B", 0, -1)
+                Toast.makeText(this, "Wicket Removed for $team2Name", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "No wickets to undo", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        findViewById<Button>(R.id.btnShare).setOnClickListener { shareScore() }
     }
 
-    private fun updateScore(team: Int, delta: Int) {
-        val field = if (team == 1) "teamA" else "teamB"
-        val current = if (team == 1) score1 else score2
-        val newVal = (current + delta).coerceAtLeast(0)
+    private fun updateCricketScore(team: String, runDelta: Int, wicketDelta: Int) {
+        val updates = hashMapOf<String, Any>()
+        if (team == "A") {
+            updates["runsA"] = (runsA + runDelta).coerceAtLeast(0)
+            updates["wicketsA"] = (wicketsA + wicketDelta).coerceAtLeast(0)
+        } else {
+            updates["runsB"] = (runsB + runDelta).coerceAtLeast(0)
+            updates["wicketsB"] = (wicketsB + wicketDelta).coerceAtLeast(0)
+        }
+        updates["status"] = "LIVE"
         
-        val updates = hashMapOf<String, Any>(
-            "score/$field" to newVal,
-            "status" to "LIVE"
-        )
         db.updateChildren(updates)
-
-        // NEW: Also update the "live_scores" duplicate node for faster global access
-        val liveUpdates = hashMapOf<String, Any>(
-            "live_scores/$tournamentId/scoreA" to (if (team == 1) newVal else score1),
-            "live_scores/$tournamentId/scoreB" to (if (team == 2) newVal else score2),
-            "live_scores/$tournamentId/matchName" to matchName,
-            "live_scores/$tournamentId/teamA" to team1Name,
-            "live_scores/$tournamentId/teamB" to team2Name,
-            "live_scores/$tournamentId/status" to "LIVE"
-        )
-        FirebaseDatabase.getInstance().reference.updateChildren(liveUpdates)
+            .addOnFailureListener {
+                Toast.makeText(this, "Failed to update score: ${it.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun shareScore() {
-        val text = "🏆 $matchName\n" +
-                "$team1Name : $score1\n" +
-                "$team2Name : $score2\n" +
-                "via Grama-Kalyana Sports App 🏐"
+        val text = "🏆 $matchName\n\n" +
+                "$team1Name: $runsA/$wicketsA\n" +
+                "$team2Name: $runsB/$wicketsB\n\n" +
+                "Status: LIVE\n" +
+                "Check live updates on Grama-Kalyana Sports App! 🏏"
+
         val intent = Intent(Intent.ACTION_SEND)
         intent.type = "text/plain"
         intent.putExtra(Intent.EXTRA_TEXT, text)

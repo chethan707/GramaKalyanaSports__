@@ -1,137 +1,252 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0D1B2A"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:fillViewport="true">
 
-    <!-- LIVE Badge -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="🔴 LIVE"
-        android:textColor="#FF1744"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:layout_gravity="center"/>
-
-    <TextView android:id="@+id/tvMatchName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Match Name"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_gravity="center"
-        android:layout_marginTop="4dp"/>
-
-    <!-- SCOREBOARD -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="24dp">
+        android:orientation="vertical"
+        android:padding="16dp">
 
-        <!-- Team 1 -->
-        <LinearLayout android:layout_width="0dp"
+        <!-- LIVE Badge -->
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:text="🔴 LIVE SCORE"
+            android:textColor="#FF1744"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_gravity="center"
+            android:layout_marginBottom="8dp"/>
 
-            <TextView android:id="@+id/tvTeam1Name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Team 1"
-                android:textColor="#FFB300"
-                android:textSize="16sp"
-                android:textStyle="bold"/>
-
-            <TextView android:id="@+id/tvScore1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0"
-                android:textColor="#FFFFFF"
-                android:textSize="72sp"
-                android:textStyle="bold"/>
-
-            <LinearLayout android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <Button android:id="@+id/btnMinus1"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:text="-"
-                    android:backgroundTint="#B71C1C"
-                    android:textSize="20sp"/>
-                <Button android:id="@+id/btnPlus1"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:text="+"
-                    android:backgroundTint="#1B5E20"
-                    android:textSize="20sp"
-                    android:layout_marginStart="8dp"/>
-            </LinearLayout>
-        </LinearLayout>
-
-        <TextView android:layout_width="wrap_content"
+        <TextView android:id="@+id/tvMatchName"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="VS"
-            android:textColor="#888888"
-            android:textSize="24sp"
+            android:text="Match Name"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold"
             android:layout_gravity="center"/>
 
-        <!-- Team 2 -->
-        <LinearLayout android:layout_width="0dp"
+        <!-- SCOREBOARD CARD -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:orientation="horizontal"
+            android:layout_marginTop="24dp"
+            android:baselineAligned="false">
 
-            <TextView android:id="@+id/tvTeam2Name"
-                android:layout_width="wrap_content"
+            <!-- Team A Section -->
+            <LinearLayout android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Team 2"
-                android:textColor="#FFB300"
-                android:textSize="16sp"
-                android:textStyle="bold"/>
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="8dp"
+                android:background="#1B263B"
+                android:layout_marginEnd="4dp">
 
-            <TextView android:id="@+id/tvScore2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0"
-                android:textColor="#FFFFFF"
-                android:textSize="72sp"
-                android:textStyle="bold"/>
+                <TextView android:id="@+id/tvTeam1Name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Team A"
+                    android:textColor="#FFB300"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end"/>
 
-            <LinearLayout android:layout_width="wrap_content"
+                <TextView android:id="@+id/tvScore1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0/0"
+                    android:textColor="#FFFFFF"
+                    android:textSize="44sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="8dp"/>
+
+                <!-- Scoring Buttons for Team A -->
+                <GridLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:columnCount="2"
+                    android:layout_marginTop="16dp">
+
+                    <Button android:id="@+id/btnPlus1A"
+                        android:layout_width="55dp"
+                        android:layout_height="55dp"
+                        android:text="+1"
+                        android:backgroundTint="#4CAF50"
+                        android:layout_margin="2dp"/>
+
+                    <Button android:id="@+id/btnPlus4A"
+                        android:layout_width="55dp"
+                        android:layout_height="55dp"
+                        android:text="+4"
+                        android:backgroundTint="#388E3C"
+                        android:layout_margin="2dp"/>
+
+                    <Button android:id="@+id/btnPlus6A"
+                        android:layout_width="55dp"
+                        android:layout_height="55dp"
+                        android:text="+6"
+                        android:backgroundTint="#2E7D32"
+                        android:layout_margin="2dp"/>
+
+                    <Button android:id="@+id/btnWicketA"
+                        android:layout_width="55dp"
+                        android:layout_height="55dp"
+                        android:text="W"
+                        android:backgroundTint="#D32F2F"
+                        android:layout_margin="2dp"/>
+                </GridLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_marginTop="8dp">
+
+                    <Button android:id="@+id/btnMinusA"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:text="Undo Run"
+                        android:textSize="10sp"
+                        android:backgroundTint="#546E7A"
+                        android:layout_marginBottom="4dp"/>
+
+                    <Button android:id="@+id/btnUndoWicketA"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:text="Undo Wicket"
+                        android:textSize="10sp"
+                        android:backgroundTint="#455A64"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- VS Divider -->
+            <TextView android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <Button android:id="@+id/btnMinus2"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:text="-"
-                    android:backgroundTint="#B71C1C"
-                    android:textSize="20sp"/>
-                <Button android:id="@+id/btnPlus2"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:text="+"
-                    android:backgroundTint="#1B5E20"
-                    android:textSize="20sp"
-                    android:layout_marginStart="8dp"/>
+                android:text="VS"
+                android:textColor="#778DA9"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_gravity="center"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"/>
+
+            <!-- Team B Section -->
+            <LinearLayout android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="8dp"
+                android:background="#1B263B"
+                android:layout_marginStart="4dp">
+
+                <TextView android:id="@+id/tvTeam2Name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Team B"
+                    android:textColor="#FFB300"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end"/>
+
+                <TextView android:id="@+id/tvScore2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0/0"
+                    android:textColor="#FFFFFF"
+                    android:textSize="44sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="8dp"/>
+
+                <!-- Scoring Buttons for Team B -->
+                <GridLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:columnCount="2"
+                    android:layout_marginTop="16dp">
+
+                    <Button android:id="@+id/btnPlus1B"
+                        android:layout_width="55dp"
+                        android:layout_height="55dp"
+                        android:text="+1"
+                        android:backgroundTint="#4CAF50"
+                        android:layout_margin="2dp"/>
+
+                    <Button android:id="@+id/btnPlus4B"
+                        android:layout_width="55dp"
+                        android:layout_height="55dp"
+                        android:text="+4"
+                        android:backgroundTint="#388E3C"
+                        android:layout_margin="2dp"/>
+
+                    <Button android:id="@+id/btnPlus6B"
+                        android:layout_width="55dp"
+                        android:layout_height="55dp"
+                        android:text="+6"
+                        android:backgroundTint="#2E7D32"
+                        android:layout_margin="2dp"/>
+
+                    <Button android:id="@+id/btnWicketB"
+                        android:layout_width="55dp"
+                        android:layout_height="55dp"
+                        android:text="W"
+                        android:backgroundTint="#D32F2F"
+                        android:layout_margin="2dp"/>
+                </GridLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_marginTop="8dp">
+
+                    <Button android:id="@+id/btnMinusB"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:text="Undo Run"
+                        android:textSize="10sp"
+                        android:backgroundTint="#546E7A"
+                        android:layout_marginBottom="4dp"/>
+
+                    <Button android:id="@+id/btnUndoWicketB"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:text="Undo Wicket"
+                        android:textSize="10sp"
+                        android:backgroundTint="#455A64"/>
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
+
+        <!-- SHARE BUTTON -->
+        <Button android:id="@+id/btnShare"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="📤 Share Live Scorecard"
+            android:backgroundTint="#0077B6"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:layout_marginTop="32dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Updates are synced instantly with fans"
+            android:textColor="#778DA9"
+            android:textSize="12sp"
+            android:layout_gravity="center"
+            android:layout_marginTop="12dp"/>
+
     </LinearLayout>
-
-    <!-- SHARE BUTTON -->
-    <Button android:id="@+id/btnShare"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="📤 Share Scorecard"
-        android:backgroundTint="#0277BD"
-        android:textColor="#FFFFFF"
-        android:layout_marginTop="32dp"/>
-
-</LinearLayout>
+</ScrollView>

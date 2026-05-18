@@ -9,7 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 class TournamentAdapter(
-    private var tournaments: MutableList<Tournament>,
+    private var tournaments: List<Tournament>,
     private val onDelete: (String) -> Unit
 ) : RecyclerView.Adapter<TournamentAdapter.ViewHolder>() {
 
@@ -34,32 +34,45 @@ class TournamentAdapter(
 
         holder.tvName.text = tournament.name
         holder.tvTeams.text = "${tournament.teamA} vs ${tournament.teamB}"
-        holder.tvSport.text = tournament.sportType
+        holder.tvSport.text = "🏏 ${tournament.sportType}"
 
         if (tournament.status == "LIVE") {
             holder.tvScore.visibility = View.VISIBLE
-            val scoreA = tournament.score["teamA"] ?: 0L
-            val scoreB = tournament.score["teamB"] ?: 0L
-            holder.tvScore.text = "LIVE: $scoreA - $scoreB"
+            holder.tvScore.text = "LIVE: ${tournament.teamA} ${tournament.runsA}/${tournament.wicketsA} vs ${tournament.teamB} ${tournament.runsB}/${tournament.wicketsB}"
         } else {
             holder.tvScore.visibility = View.GONE
         }
 
+        // Open Scorer Activity on click of SCORE button
         holder.btnScore.setOnClickListener {
-            val intent = Intent(context, ScorerActivity::class.java)
-            intent.putExtra("tournamentId", tournament.id)
-            intent.putExtra("name", tournament.name)
-            intent.putExtra("team1", tournament.teamA)
-            intent.putExtra("team2", tournament.teamB)
+            val intent = Intent(context, ScorerActivity::class.java).apply {
+                putExtra("tournamentId", tournament.id)
+                putExtra("name", tournament.name)
+                putExtra("team1", tournament.teamA)
+                putExtra("team2", tournament.teamB)
+            }
             context.startActivity(intent)
         }
 
+        // Open Fan View Activity on click of WATCH button
         holder.btnWatch.setOnClickListener {
-            val intent = Intent(context, FanViewActivity::class.java)
-            intent.putExtra("tournamentId", tournament.id)
-            intent.putExtra("name", tournament.name)
-            intent.putExtra("team1", tournament.teamA)
-            intent.putExtra("team2", tournament.teamB)
+            val intent = Intent(context, FanViewActivity::class.java).apply {
+                putExtra("tournamentId", tournament.id)
+                putExtra("name", tournament.name)
+                putExtra("team1", tournament.teamA)
+                putExtra("team2", tournament.teamB)
+            }
+            context.startActivity(intent)
+        }
+        
+        // Open Fan View Activity on clicking the whole item (as requested)
+        holder.itemView.setOnClickListener {
+            val intent = Intent(context, FanViewActivity::class.java).apply {
+                putExtra("tournamentId", tournament.id)
+                putExtra("name", tournament.name)
+                putExtra("team1", tournament.teamA)
+                putExtra("team2", tournament.teamB)
+            }
             context.startActivity(intent)
         }
         
@@ -72,7 +85,7 @@ class TournamentAdapter(
     override fun getItemCount(): Int = tournaments.size
 
     fun updateData(newList: List<Tournament>) {
-        tournaments = newList.toMutableList()
+        tournaments = newList
         notifyDataSetChanged()
     }
 }

@@ -23,19 +23,23 @@ class FanViewActivity : AppCompatActivity() {
         val tournamentId = intent.getStringExtra("tournamentId") ?: return
 
         tvFanMatchName.text = intent.getStringExtra("name") ?: "Match"
-        tvFanTeam1.text     = intent.getStringExtra("team1") ?: "Team 1"
-        tvFanTeam2.text     = intent.getStringExtra("team2") ?: "Team 2"
+        tvFanTeam1.text     = intent.getStringExtra("team1") ?: "Team A"
+        tvFanTeam2.text     = intent.getStringExtra("team2") ?: "Team B"
 
-        // REAL-TIME LISTENER — updates score automatically
+        // REAL-TIME LISTENER
         FirebaseDatabase.getInstance()
             .getReference("tournaments/$tournamentId")
             .addValueEventListener(object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
-                    val scoreSnap = snapshot.child("score")
-                    tvFanScore1.text = scoreSnap.child("teamA")
-                        .getValue(Int::class.java)?.toString() ?: "0"
-                    tvFanScore2.text = scoreSnap.child("teamB")
-                        .getValue(Int::class.java)?.toString() ?: "0"
+                    val tournament = snapshot.getValue(Tournament::class.java)
+                    if (tournament != null) {
+                        tvFanScore1.text = "${tournament.runsA}/${tournament.wicketsA}"
+                        tvFanScore2.text = "${tournament.runsB}/${tournament.wicketsB}"
+                        
+                        // Shrink text size if it's long
+                        if (tvFanScore1.text.length > 3) tvFanScore1.textSize = 64f
+                        if (tvFanScore2.text.length > 3) tvFanScore2.textSize = 64f
+                    }
                 }
                 override fun onCancelled(error: DatabaseError) {}
             })

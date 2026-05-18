@@ -9,5 +9,11 @@ data class Tournament(
     var schedule: String = "",
     var status: String = "upcoming",
     var score: MutableMap<String, Long> = mutableMapOf(),
-    var manOfTheMatch: String = ""
+    var manOfTheMatch: String = "",
+    
+    // Cricket specific fields
+    var runsA: Int = 0,
+    var wicketsA: Int = 0,
+    var runsB: Int = 0,
+    var wicketsB: Int = 0
 )

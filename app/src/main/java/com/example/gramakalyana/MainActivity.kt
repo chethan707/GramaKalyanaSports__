@@ -2,17 +2,14 @@ package com.example.gramakalyana
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.ChipGroup
-import com.google.firebase.database.*
 
 class MainActivity : AppCompatActivity() {
-
-    private val TAG = "MainActivity"
 
     private lateinit var etName: EditText
     private lateinit var spinnerSport: Spinner
@@ -24,14 +21,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnPlayerStats: Button
     private lateinit var chipGroupFilter: ChipGroup
 
-    private lateinit var dbRef: DatabaseReference
+    private lateinit var viewModel: MainViewModel
     private lateinit var adapter: TournamentAdapter
-    private val tournamentList = mutableListOf<Tournament>()
+    private var allTournaments = listOf<Tournament>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // Initialize UI
         etName = findViewById(R.id.etName)
         spinnerSport = findViewById(R.id.spinnerSport)
         etTeamA = findViewById(R.id.etTeamA)
@@ -42,6 +40,7 @@ class MainActivity : AppCompatActivity() {
         btnPlayerStats = findViewById(R.id.btnPlayerStats)
         chipGroupFilter = findViewById(R.id.chipGroupFilter)
 
+        // Setup Spinner
         ArrayAdapter.createFromResource(
             this,
             R.array.sports_array,
@@ -51,13 +50,20 @@ class MainActivity : AppCompatActivity() {
             spinnerSport.adapter = adapter
         }
 
-        adapter = TournamentAdapter(tournamentList) { id -> deleteTournament(id) }
+        // Setup RecyclerView
+        adapter = TournamentAdapter(listOf()) { id -> viewModel.deleteTournament(id) }
         rvTournaments.layoutManager = LinearLayoutManager(this)
         rvTournaments.adapter = adapter
+        rvTournaments.isNestedScrollingEnabled = false
 
-        dbRef = FirebaseDatabase.getInstance().getReference("tournaments")
+        // Initialize ViewModel
+        viewModel = ViewModelProvider(this).get(MainViewModel::class.java)
 
-        loadTournaments()
+        // Observe Tournament List
+        viewModel.tournaments.observe(this) { list ->
+            allTournaments = list
+            applyFilter(chipGroupFilter.checkedChipId)
+        }
 
         chipGroupFilter.setOnCheckedChangeListener { _, checkedId ->
             applyFilter(checkedId)
@@ -70,101 +76,43 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun createTournament() {
-
         val name = etName.text.toString().trim()
         val sport = spinnerSport.selectedItem.toString()
         val teamA = etTeamA.text.toString().trim()
         val teamB = etTeamB.text.toString().trim()
         val schedule = etSchedule.text.toString().trim()
 
-        if (name.isEmpty() || teamA.isEmpty() || teamB.isEmpty()) {
-            Toast.makeText(this, "Please fill all required fields", Toast.LENGTH_SHORT).show()
+        if (name.isEmpty() || teamA.isEmpty() || teamB.isEmpty() || schedule.isEmpty()) {
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val id = dbRef.push().key ?: return
-
-        val score = mutableMapOf<String, Long>()
-        score["teamA"] = 0L
-        score["teamB"] = 0L
-
         val tournament = Tournament(
-            id = id,
             name = name,
             sportType = sport,
             teamA = teamA,
             teamB = teamB,
             schedule = schedule,
-            status = "upcoming",
-            score = score
+            status = "upcoming"
         )
 
-        dbRef.child(id).setValue(tournament)
-            .addOnSuccessListener {
-                // Duplicate into "player_stats" node if needed, 
-                // but for now, we'll ensure the player names are stored in a dedicated node for easy listing
-                val playerUpdates = hashMapOf<String, Any>(
-                    "players/$teamA/name" to teamA,
-                    "players/$teamB/name" to teamB
-                )
-                FirebaseDatabase.getInstance().reference.updateChildren(playerUpdates)
-
-                Toast.makeText(this, "Tournament Created!", Toast.LENGTH_SHORT).show()
+        viewModel.createTournament(tournament) { success, error ->
+            if (success) {
+                Toast.makeText(this, "Tournament Created Successfully", Toast.LENGTH_SHORT).show()
                 clearFields()
+                chipGroupFilter.check(R.id.chipAll)
+            } else {
+                Toast.makeText(this, "Error: $error", Toast.LENGTH_SHORT).show()
             }
-            .addOnFailureListener {
-                Toast.makeText(this, "Error: ${it.message}", Toast.LENGTH_SHORT).show()
-            }
-    }
-
-    private fun loadTournaments() {
-        Log.d(TAG, "Starting to load tournaments from Firebase")
-        dbRef.addValueEventListener(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                Log.d(TAG, "onDataChange: snapshot exists? ${snapshot.exists()}, children count: ${snapshot.childrenCount}")
-                tournamentList.clear()
-                for (ds in snapshot.children) {
-                    try {
-                        val tournament = ds.getValue(Tournament::class.java)
-                        if (tournament != null) {
-                            tournament.id = ds.key ?: ""
-                            tournamentList.add(tournament)
-                            Log.d(TAG, "Added tournament: ${tournament.name}")
-                        } else {
-                            Log.w(TAG, "Tournament is null for key: ${ds.key}")
-                        }
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Error parsing tournament: ${e.message}")
-                    }
-                }
-                adapter.updateData(ArrayList(tournamentList))
-                applyFilter(chipGroupFilter.checkedChipId)
-                Log.d(TAG, "Adapter updated with ${tournamentList.size} items")
-            }
-
-            override fun onCancelled(error: DatabaseError) {
-                Log.e(TAG, "Database Error: ${error.message}")
-                Toast.makeText(this@MainActivity, "Load failed: ${error.message}", Toast.LENGTH_SHORT).show()
-            }
-        })
+        }
     }
 
     private fun applyFilter(checkedId: Int) {
         val filteredList = when (checkedId) {
-            R.id.chipLive -> tournamentList.filter { it.status == "LIVE" }
-            else -> tournamentList
+            R.id.chipLive -> allTournaments.filter { it.status == "LIVE" }
+            else -> allTournaments
         }
         adapter.updateData(filteredList)
-        
-        // Add a nice animation when the list changes
-        rvTournaments.scheduleLayoutAnimation()
-    }
-
-    private fun deleteTournament(id: String) {
-        dbRef.child(id).removeValue()
-            .addOnSuccessListener {
-                Toast.makeText(this, "Tournament deleted", Toast.LENGTH_SHORT).show()
-            }
     }
 
     private fun clearFields() {
